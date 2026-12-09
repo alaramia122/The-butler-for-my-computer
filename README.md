@@ -30,13 +30,13 @@
 
 ```bash
 # Вариант A — агент целиком (рекомендуется): плагин + профиль одной связкой
-hermes plugins install <your-github-user>/fs-butler
+hermes plugins install alaramia122/The-butler-for-my-computer
 hermes plugins enable fs-butler
-hermes profile install github.com/<your-github-user>/fs-butler --alias
+hermes profile install github.com/alaramia122/The-butler-for-my-computer --alias
 # Обновления: hermes profile update fs-butler && hermes plugins update
 
 # Вариант B — только плагин в существующий профиль:
-hermes plugins install <your-github-user>/fs-butler
+hermes plugins install alaramia122/The-butler-for-my-computer
 hermes plugins enable fs-butler
 
 # настройка (мастер: модели → Telegram → диски/роли → политика → часы):

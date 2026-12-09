@@ -10,10 +10,10 @@ GigaChat Pro/Lite/Max/Ultra уже подключены в Hermes, OneDrive/Goog
 
 ## Репозиторий двойного назначения
 1. **Плагин**: корень = `plugin.yaml` + `__init__.py::register(ctx)`.
-   Установка: `hermes plugins install <owner>/fs-butler` + `enable`.
+   Установка: `hermes plugins install alaramia122/The-butler-for-my-computer` + `enable`.
 2. **Агент-дистрибутив**: `distribution.yaml` + `SOUL.md` + `config.yaml` +
    `skills/` + `cron/jobs.json`. Установка: `hermes profile install
-   github.com/<owner>/fs-butler --alias`; обновление: `hermes profile update`.
+   github.com/alaramia122/The-butler-for-my-computer --alias`; обновление: `hermes profile update`.
    Shipped cron-задачи приходят PAUSED; мастер включает их после настройки.
    Быстрый перенос на другую машину: `/export` → .tar.gz → `/import`
    (креды и память не переносятся — это правильно).
