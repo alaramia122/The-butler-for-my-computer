@@ -25,8 +25,17 @@
 
 ## Установка (Hermes)
 
+Репозиторий двойного назначения: **плагин** (plugin.yaml) и **агент-дистрибутив**
+(distribution.yaml + SOUL.md + config.yaml + skills/ + cron/jobs.json).
+
 ```bash
-# из GitHub (репозиторий = корень плагина):
+# Вариант A — агент целиком (рекомендуется): плагин + профиль одной связкой
+hermes plugins install <your-github-user>/fs-butler
+hermes plugins enable fs-butler
+hermes profile install github.com/<your-github-user>/fs-butler --alias
+# Обновления: hermes profile update fs-butler && hermes plugins update
+
+# Вариант B — только плагин в существующий профиль:
 hermes plugins install <your-github-user>/fs-butler
 hermes plugins enable fs-butler
 
@@ -40,6 +49,11 @@ hermes fs-butler install-cron   # печатает команды hermes cron cr
 
 Gateway должен работать как служба (Telegram-доставка и cron). Бот создаётся
 в @BotFather за 2 минуты — шаг мастера.
+
+**Перенос файлом:** обкатали агента на одной машине — `/export` в чате даст
+`.tar.gz` (SOUL, конфиг, скиллы, cron, даже тема Desktop; креды и память
+исключаются), на другой машине — `/import` (или `hermes profile export/import`).
+Shipped cron-задачи приходят в состоянии paused — мастер включит их после настройки.
 
 ## Команды
 
@@ -67,7 +81,8 @@ python3 -m unittest discover -s tests -v   # 37 тестов, stdlib-only, лю�
 ```
 
 Ядро кроссплатформенно и не требует зависимостей. Windows-специфика и
-интеграция с Hermes помечены `STUB(integration)` — чеклист в [`CLAUDE.md`](CLAUDE.md).
+интеграция с Hermes помечены `STUB(integration)` — чеклист в [`QWEN.md`](QWEN.md)
+(handoff для Qwen Coder и любого coding-агента; CLAUDE.md/AGENTS.md указывают туда же).
 Конфигурация: [`CONFIG.md`](CONFIG.md).
 
 ## Лицензия

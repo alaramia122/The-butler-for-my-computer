@@ -714,10 +714,15 @@ Google Drive и Я.Диск — «парочка нужных архивов, о
 
 ### 17.2 Упаковка и распространение
 
-* **Standalone-репозиторий плагина** (политика Hermes: сторонние плагины живут
-  отдельно) + установка одной командой / через Marketplace: плагин, скиллы,
-  cron-шаблон `jobs.json`, пресеты, i18n. Опционально profile-distribution
-  «Дворецкий под ключ» (агент + настройки + задачи).
+* **Репозиторий двойного назначения** (политика Hermes: сторонние плагины
+  живут отдельно): корень = плагин (`plugin.yaml`, `hermes plugins install
+  owner/repo`) и одновременно агент-дистрибутив (`distribution.yaml` + SOUL.md
+  + config.yaml + skills/ + cron/jobs.json, `hermes profile install
+  github.com/owner/repo --alias`, обновления `hermes profile update`).
+  Shipped cron-задачи приходят paused, мастер включает после настройки;
+  креды/память/сессии никогда не переносятся. Быстрый перенос файлом:
+  `/export` → .tar.gz → `/import` (включая тему Desktop). Плюс Marketplace,
+  пресеты, i18n.
 * **Кроссплатформенное ядро**: Policy Engine и исполнитель OS-agnostic;
   deny-паттерны и os-tuner — per-OS адаптеры (Windows первый; macOS/Linux
   следующие: известные папки через XDG/user dirs, корзина send2trash, scheduler

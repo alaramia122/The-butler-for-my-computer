@@ -1,0 +1,19 @@
+# fs-butler distribution defaults.
+# IMPORTANT: config.yaml is PRESERVED on `hermes profile update` (user-owned
+# tuning). The wizard (hermes fs-butler setup) fills models/Telegram/cron pins.
+
+plugins:
+  enabled:
+    - fs-butler
+
+# Model routing — set by the wizard, do not hard-pin here (product is
+# model-agnostic). Reference mapping for GigaChat users:
+#   orchestrator (main model): GigaChat Pro, effort medium  (function calling)
+#   cron pin classify-queue:   GigaChat Lite, effort low
+#   cron pin weekly-plan:      GigaChat Max (или Ultra), effort high
+# Set your timezone, e.g.:
+# timezone: Europe/Moscow
+
+# Shipped cron jobs (cron/jobs.json) arrive PAUSED. The wizard resumes them
+# after setup and pins per-job models. No-agent script jobs (scan/watch/
+# execute/report/backup) are created locally by: hermes fs-butler install-cron

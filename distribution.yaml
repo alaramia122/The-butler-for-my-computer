@@ -1,0 +1,16 @@
+name: fs-butler
+version: 0.1.0
+description: "Дворецкий файловой системы — семантическая карта, планы с согласованием в Telegram, безопасное исполнение. Token-frugal by design."
+author: "fs-butler contributors"
+license: "MIT"
+
+# Env requirements are checked against the installer's shell/.env.
+# Telegram token is guided by the wizard (hermes fs-butler setup), not a hard gate.
+env_requires:
+  - name: TELEGRAM_BOT_TOKEN
+    description: "Токен бота от @BotFather (мастер настройки проведёт по шагам)"
+    required: false
+
+# NOTE(integration): verify whether the profile installer auto-installs the
+# plugin from this same repo. Documented flow: hermes plugins install FIRST,
+# then hermes profile install (config.yaml enables the plugin).
