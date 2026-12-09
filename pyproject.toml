@@ -1,0 +1,14 @@
+[project]
+name = "fs-butler"
+version = "0.1.0"
+description = "Semantic filesystem steward plugin for Hermes Agent"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []  # stdlib-only at phase 0
+
+# Optional pip distribution channel (Hermes discovers entry points):
+# [project.entry-points."hermes_agent.plugins"]
+# fs_butler = "fs_butler"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

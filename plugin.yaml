@@ -1,0 +1,12 @@
+name: fs-butler
+version: "0.1.0"
+description: Semantic filesystem steward — map, plan, approve, execute safely. Token-frugal by design.
+provides_tools:
+  - fs_map_query
+  - fs_status
+  - fs_policy
+  - fs_plan_show
+provides_hooks:
+  - pre_tool_call
+# Phase 0: stdlib-only. Later phases may add: send2trash, pyyaml (optional), watchdog (optional).
+# python_dependencies: []
