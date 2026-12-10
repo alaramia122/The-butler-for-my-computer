@@ -22,8 +22,10 @@ jobs:
         shell: bash
         run: |
           echo "::notice::unittest step started on $RUNNER_OS"
+          set +e
           python -m unittest discover -s tests -v 2>&1 | tee unittest.log
           rc=${PIPESTATUS[0]}
+          set -e
           if [ "$rc" -ne 0 ]; then
             tail -8 unittest.log | while IFS= read -r line; do
               echo "::error::${line}"
