@@ -83,6 +83,27 @@ class TestGuardBlob(unittest.TestCase):
         zone, _ = policy.classify_text_paths(blob)
         self.assertNotEqual(zone, policy.PROTECTED)
 
+class TestWindowsUserTempArea(unittest.TestCase):
+    """User %TEMP% under AppData is a sanctioned user area, not APP_MANAGED.
+
+    Regression: on Windows CI (and real PCs) temp dirs live in
+    AppData\Local\Temp; the broad appdata pattern must not block the
+    user_temp AUTO class or temp-dir-based tests.
+    """
+
+    def test_user_temp_is_ask(self):
+        zone, _ = policy.classify_path(r"C:\Users\x\AppData\Local\Temp\t1\f.txt")
+        self.assertEqual(zone, policy.ASK)
+
+    def test_other_appdata_still_app_managed(self):
+        for p in (r"C:\Users\x\AppData\Roaming\App\data.db",
+                  r"C:\Users\x\AppData\Local\App\cache"):
+            zone, _ = policy.classify_path(p)
+            self.assertEqual(zone, policy.APP_MANAGED)
+
+    def test_system_temp_still_protected(self):
+        zone, _ = policy.classify_path(r"C:\Windows\Temp\sys.tmp")
+        self.assertEqual(zone, policy.PROTECTED)
 
 if __name__ == "__main__":
     unittest.main()

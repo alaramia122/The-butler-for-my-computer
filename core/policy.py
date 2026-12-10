@@ -31,6 +31,10 @@ WINDOWS_APP_MANAGED = [
     r"\\appdata(\\|$)", r"\\node_modules(\\|$)", r"\\venv(\\|$)",
     r"\\\.venv(\\|$)", r"\\steamlibrary(\\|$)", r"\\steamapps(\\|$)",
 ]
+# User %TEMP% lives under AppData but is a sanctioned user area (user_temp
+# AUTO class with its own guards). System temp (C:\Windows\Temp) stays
+# PROTECTED via WINDOWS_PROTECTED above.
+WINDOWS_USER_AREAS = [r"\\appdata\\local\\temp(\\|$)"]
 CLOUD_ROOT_MARKERS = [
     r"\\onedrive([^\\]*)(\\|$)", r"\\google drive(\\|$)", r"\\my drive(\\|$)",
     r"\\yandexdisk(\\|$)", r"\\яндекс\.?диск(\\|$)", r"\\dropbox(\\|$)",
@@ -68,7 +72,7 @@ def classify_path(path: str, overrides=None, cloud_roots=None) -> tuple[str, str
         if _matches(pn, CLOUD_ROOT_MARKERS) or any(
                 pn.startswith(r.casefold()) for r in cloud_roots or []):
             return CLOUD_SYNCED, "cloud sync root"
-        if _matches(pn, WINDOWS_APP_MANAGED):
+        if _matches(pn, WINDOWS_APP_MANAGED) and not _matches(pn, WINDOWS_USER_AREAS):
             return APP_MANAGED, "app-managed pattern"
     else:
         if _matches(pn, POSIX_PROTECTED):
