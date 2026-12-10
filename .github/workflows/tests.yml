@@ -21,15 +21,13 @@ jobs:
       - name: Run unit tests (stdlib only)
         shell: bash
         run: |
+          echo "::notice::unittest step started on $RUNNER_OS"
           python -m unittest discover -s tests -v 2>&1 | tee unittest.log
           rc=${PIPESTATUS[0]}
           if [ "$rc" -ne 0 ]; then
-            {
-              echo '### unittest failure tail'
-              echo '```'
-              tail -60 unittest.log
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
+            tail -8 unittest.log | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
           fi
           exit "$rc"
       - name: CLI smoke (no-agent paths)
