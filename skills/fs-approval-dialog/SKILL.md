@@ -20,8 +20,9 @@ description: Multi-round plan approval protocol (approve/why/veto)
   (помечены ☁️, затрагивают все устройства)
 
 ## Постоянные предпочтения
-«Это не трогать никогда» → fs_policy_set/overrides с origin=user. Учитывай во
-всех будущих планах.
+«Это не трогать никогда» → `fs_plan_patch` intent.override
+{path_pattern, directive: PROTECTED, note} или `fs_policy` action=set.
+Учитывай во всех будущих планах.
 
 ## Формат сообщения плана
 Группы: id, действие, N файлов, объём, why одной строкой, вклад в метрики

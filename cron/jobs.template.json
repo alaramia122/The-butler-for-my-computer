@@ -1,1 +1,66 @@
-{"note": "Templates for the setup wizard / install-cron. Placeholders: {{PYTHON}}, {{PLUGIN_DIR}}, {{PROVIDER}}, {{CHAT}}. Verify exact CLI flags on the installed Hermes version during integration (docs: user-guide/features/cron). Cron sessions cannot create cron jobs — create these once from an interactive session.", "jobs": [{"name": "butler-daily-scan", "mode": "no_agent", "schedule": "0 10 * * *", "grace_minutes": 720, "create_command": "hermes cron create \"0 10 * * *\" --name butler-daily-scan --script \"{{PYTHON}} {{PLUGIN_DIR}}/run.py scan\" --grace-minutes 720 --deliver telegram"}, {"name": "butler-disk-watch", "mode": "no_agent", "schedule": "*/30 8-22 * * *", "create_command": "hermes cron create \"*/30 8-22 * * *\" --name butler-disk-watch --script \"{{PYTHON}} {{PLUGIN_DIR}}/run.py watch\" --deliver telegram"}, {"name": "butler-classify-queue", "mode": "agent", "schedule": "0 11 * * *", "model": "GigaChat-Lite", "effort": "low", "create_command": "hermes cron create \"0 11 * * *\" --name butler-classify-queue --model GigaChat-Lite --provider {{PROVIDER}} --reasoning-effort low --skill fs-butler:fs-steward --grace-minutes 720 --deliver telegram \"Process the unknown-file queue: call fs_classify_pending once. If the queue is empty, reply with a single word 'empty' and stop."}, {"name": "butler-weekly-plan", "mode": "agent", "schedule": "0 18 * * 0", "model": "GigaChat-Max", "effort": "high", "create_command": "hermes cron create \"0 18 * * 0\" --name butler-weekly-plan --model GigaChat-Max --provider {{PROVIDER}} --reasoning-effort high --skill fs-butler:fs-steward --skill fs-butler:fs-approval-dialog --grace-minutes 720 --deliver telegram \"Weekly planning: call fs_plan_propose. If no problems found, send the template 'all clear'. Otherwise send the approval request."}, {"name": "butler-execute-approved", "mode": "no_agent", "schedule": "*/15 8-22 * * *", "create_command": "hermes cron create \"*/15 8-22 * * *\" --name butler-execute-approved --script \"{{PYTHON}} {{PLUGIN_DIR}}/run.py execute\" --deliver telegram"}, {"name": "butler-daily-report", "mode": "no_agent", "schedule": "0 20 * * *", "grace_minutes": 720, "create_command": "hermes cron create \"0 20 * * *\" --name butler-daily-report --script \"{{PYTHON}} {{PLUGIN_DIR}}/run.py report\" --grace-minutes 720 --deliver telegram"}, {"name": "butler-self-backup", "mode": "no_agent", "schedule": "30 10 * * *", "create_command": "hermes cron create \"30 10 * * *\" --name butler-self-backup --script \"{{PYTHON}} {{PLUGIN_DIR}}/run.py backup\" --deliver local"}]}
+{
+ "note": "Templates for the setup wizard / install-cron. Placeholders: {{PYTHON}}, {{PLUGIN_DIR}}, {{PROVIDER}}, {{CHAT}}. Verify exact CLI flags on the installed Hermes version during integration (docs: user-guide/features/cron). Cron sessions cannot create cron jobs — create these once from an interactive session.",
+ "jobs": [
+  {
+   "name": "butler-daily-scan",
+   "mode": "no_agent",
+   "schedule": "0 10 * * *",
+   "grace_minutes": 720,
+   "create_command": "hermes cron create \"0 10 * * *\" --name butler-daily-scan --script \"{{PYTHON}} {{PLUGIN_DIR}}/run.py scan\" --grace-minutes 720 --deliver telegram"
+  },
+  {
+   "name": "butler-disk-watch",
+   "mode": "no_agent",
+   "schedule": "*/30 8-22 * * *",
+   "create_command": "hermes cron create \"*/30 8-22 * * *\" --name butler-disk-watch --script \"{{PYTHON}} {{PLUGIN_DIR}}/run.py watch\" --deliver telegram"
+  },
+  {
+   "name": "butler-classify-queue",
+   "mode": "agent",
+   "schedule": "0 11 * * *",
+   "model": "GigaChat-Lite",
+   "effort": "low",
+   "create_command": "hermes cron create \"0 11 * * *\" --name butler-classify-queue --model GigaChat-Lite --provider {{PROVIDER}} --reasoning-effort low --skill fs-butler:fs-steward --grace-minutes 720 --deliver telegram \"Process the unknown-file queue: call fs_classify_pending once. If the queue is empty, reply with a single word 'empty' and stop."
+  },
+  {
+   "name": "butler-weekly-plan",
+   "mode": "agent",
+   "schedule": "0 18 * * 0",
+   "model": "GigaChat-Max",
+   "effort": "high",
+   "create_command": "hermes cron create \"0 18 * * 0\" --name butler-weekly-plan --model GigaChat-Max --provider {{PROVIDER}} --reasoning-effort high --skill fs-butler:fs-steward --skill fs-butler:fs-approval-dialog --grace-minutes 720 --deliver telegram \"Weekly planning: call fs_plan_propose. If no problems found, send the template 'all clear'. Otherwise send the approval request."
+  },
+  {
+   "name": "butler-execute-approved",
+   "mode": "no_agent",
+   "schedule": "*/15 8-22 * * *",
+   "create_command": "hermes cron create \"*/15 8-22 * * *\" --name butler-execute-approved --script \"{{PYTHON}} {{PLUGIN_DIR}}/run.py execute\" --deliver telegram"
+  },
+  {
+   "name": "butler-daily-report",
+   "mode": "no_agent",
+   "schedule": "0 20 * * *",
+   "grace_minutes": 720,
+   "create_command": "hermes cron create \"0 20 * * *\" --name butler-daily-report --script \"{{PYTHON}} {{PLUGIN_DIR}}/run.py report\" --grace-minutes 720 --deliver telegram"
+  },
+  {
+   "name": "butler-self-backup",
+   "mode": "no_agent",
+   "schedule": "30 10 * * *",
+   "create_command": "hermes cron create \"30 10 * * *\" --name butler-self-backup --script \"{{PYTHON}} {{PLUGIN_DIR}}/run.py backup\" --deliver local"
+  },
+  {
+   "name": "butler-auto-plan",
+   "mode": "no_agent",
+   "schedule": "30 10 * * *",
+   "grace_minutes": 720,
+   "create_command": "hermes cron create \"30 10 * * *\" --name butler-auto-plan --script \"{{PYTHON}} {{PLUGIN_DIR}}/run.py auto\" --grace-minutes 720 --deliver telegram"
+  },
+  {
+   "name": "butler-retention",
+   "mode": "no_agent",
+   "schedule": "45 10 * * *",
+   "create_command": "hermes cron create \"45 10 * * *\" --name butler-retention --script \"{{PYTHON}} {{PLUGIN_DIR}}/run.py retention\" --deliver local"
+  }
+ ]
+}

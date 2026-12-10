@@ -35,11 +35,11 @@ def main():
     policy_config.ensure_policy(data_dir)
 
     sub = sys.argv[1] if len(sys.argv) > 1 else "status"
-    if sub in ("watch", "execute", "backup", "retention"):
+    if sub in ("watch", "auto", "execute", "backup", "retention"):
         from fs_butler.core import jobs
         return jobs.run(sub, data_dir, conn)
     from fs_butler.core import cli
-    return cli.dispatch(sub, data_dir, conn)
+    return cli.dispatch(sub, data_dir, conn, args=sys.argv[2:])
 
 
 if __name__ == "__main__":

@@ -1,4 +1,8 @@
 # Архитектура агента «Дворецкий файловой системы» на Hermes Agent
+
+> **Статус: v1.0.0 реализован полностью** (135 тестов, CI ubuntu+windows).
+> Windows-runtime проверяется на целевой машине: `hermes fs-butler doctor`.
+> Реализация и чеклист живой интеграции: `QWEN.md`, история: `CHANGELOG.md`.
 ## Версия 3.0 — product edition · 2026-12-10
 
 Целевые модели: GigaChat Ultra / Max / Pro / Lite (архитектура модель-агностична).

@@ -12,6 +12,7 @@ import hashlib
 import os
 import shutil
 import time
+import uuid
 
 from . import mapdb, policy, quarantine
 from .volumes import volume_of as _volume_of
@@ -105,7 +106,11 @@ class Executor:
                 dst = quarantine.quarantine_root_for(vol, self.volumes, self.data_dir)
                 os.makedirs(dst, exist_ok=True)
                 dst = os.path.join(dst, f"{int(time.time()*1000)}_{os.path.basename(src)}")
+                if os.path.exists(dst):
+                    dst += "." + uuid.uuid4().hex[:6]  # never overwrite quarantine
                 op["dst"] = dst
+            if kind == "move" and os.path.exists(dst):
+                raise OSError(f"destination occupied, refusing to overwrite: {dst}")
             vsrc, vdst = self.volume_of(src), self.volume_of(dst)
             same = (vsrc.id if vsrc else None) == (vdst.id if vdst else None)
             size = os.path.getsize(src) if os.path.isfile(src) else 0

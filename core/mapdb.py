@@ -58,7 +58,39 @@ def connect(path) -> sqlite3.Connection:
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA synchronous=NORMAL")
     conn.executescript(SCHEMA)
+    _migrate(conn)
     return conn
+
+
+def _migrate(conn):
+    """Additive migrations — safe on existing databases."""
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(plans)")}
+    for col, ddl in (("not_before", "ALTER TABLE plans ADD COLUMN not_before REAL DEFAULT 0"),
+                     ("approved_at", "ALTER TABLE plans ADD COLUMN approved_at REAL")):
+        if col not in cols:
+            conn.execute(ddl)
+    conn.execute("""CREATE TABLE IF NOT EXISTS llm_usage(
+        ts REAL, role TEXT, tokens_in INTEGER, tokens_out INTEGER, calls INTEGER)""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS cloud_items(
+        service TEXT, remote_id TEXT, path TEXT, size INTEGER, mtime REAL,
+        hash TEXT, is_dir INTEGER, semantic TEXT, conf REAL,
+        status TEXT DEFAULT 'active', updated_at REAL,
+        PRIMARY KEY(service, remote_id))""")
+    conn.commit()
+
+
+def record_usage(conn, role, tokens_in=0, tokens_out=0, calls=1):
+    conn.execute("INSERT INTO llm_usage VALUES(?,?,?,?,?)",
+                 (time.time(), role, tokens_in, tokens_out, calls))
+    conn.commit()
+
+
+def usage_today(conn):
+    row = conn.execute(
+        "SELECT COALESCE(SUM(tokens_in),0) i, COALESCE(SUM(tokens_out),0) o, "
+        "COALESCE(SUM(calls),0) c FROM llm_usage WHERE ts>?",
+        (time.time() - 86400,)).fetchone()
+    return {"tokens_in": row["i"], "tokens_out": row["o"], "calls": row["c"]}
 
 
 def norm(path: str) -> str:

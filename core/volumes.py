@@ -105,3 +105,25 @@ def volume_of(path: str, volumes: list[Volume]) -> Volume | None:
         if pn.startswith(r) and (best is None or len(r) > len(best.root)):
             best = v
     return best
+
+
+def detect_cloud_roots() -> list[str]:
+    """Local cloud sync roots (OneDrive env vars + common home folders).
+
+    Registered as CLOUD_SYNCED overrides by the wizard: local mutations
+    inside them are forbidden from day one (§16 two-plane safety).
+    """
+    import os
+    from pathlib import Path
+    roots = []
+    for var in ("OneDrive", "OneDriveCommercial", "OneDriveConsumer"):
+        v = os.environ.get(var)
+        if v and os.path.isdir(v):
+            roots.append(v)
+    home = Path.home()
+    for name in ("OneDrive", "Google Drive", "My Drive", "YandexDisk",
+                 "Яндекс.Диск", "Dropbox"):
+        p = home / name
+        if p.is_dir():
+            roots.append(str(p))
+    return sorted(set(roots))

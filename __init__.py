@@ -1,9 +1,10 @@
-"""fs-butler — semantic filesystem steward for Hermes Agent.
+"""fs-butler v1.0.0 — semantic filesystem steward for Hermes Agent.
 
-Phase 0 scaffold: working core (map, policy, scanner, cascade, executor,
-quarantine, policy presets, reports) + plugin wiring. Windows-specific and
-LLM/cloud/onboarding integrations are marked STUB and completed on the target
-machine (see CLAUDE.md).
+Full loop: semantic map (SQLite, never in LLM context) -> deterministic AUTO
+under standing policy -> architect plans with hash-bound approvals ->
+transactional executor (copy-verify-trash, undo) -> template reports.
+Windows layer (long paths, placeholders, ADS, locks), os-tuner allowlist,
+admin-helper trust ladder, cloud API plane (OneDrive/GDrive/Yandex).
 
 register(ctx) is the Hermes plugin entry point.
 """
@@ -95,9 +96,23 @@ def register(ctx):
             return handlers["fs_policy"]({"action": "set", "patch": {"kill_switch": text == "off"}})
         return handlers["fs_policy"]({"action": "get"})
 
+    def cmd_setup(*a, **kw):
+        return handlers["fs_onboard"]({"answer": " ".join(str(x) for x in a)})
+
+    def cmd_doctor(*a, **kw):
+        import io
+        import contextlib
+        from .core import doctor
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            doctor.run(data_dir, conn)
+        return buf.getvalue()
+
     ctx.register_command("butler", cmd_butler, "Filesystem steward status")
     ctx.register_command("policy", cmd_policy, "Show standing policy")
     ctx.register_command("auto", cmd_auto, "AUTO zone on/off (kill switch)")
+    ctx.register_command("setup", cmd_setup, "Run the onboarding wizard")
+    ctx.register_command("doctor", cmd_doctor, "Self-check on this machine")
 
     # --- bundled skills ------------------------------------------------------
     skills_dir = Path(__file__).parent / "skills"
@@ -116,20 +131,32 @@ def register(ctx):
         sub.add_parser("scan", help="Run incremental scan now (no LLM)")
         sub.add_parser("status", help="Show map/volume/policy status")
         sub.add_parser("report", help="Render daily report")
-        sub.add_parser("install-cron", help="Create cron jobs A-F via hermes cron CLI")
+        sub.add_parser("doctor", help="Self-check this machine")
+        sub.add_parser("install-cron", help="Print cron create commands")
+        g = sub.add_parser("admin-install", help="Generate helper install scripts")
+        g = sub.add_parser("admin-grant", help="Grant a helper standing permission")
+        g.add_argument("item_id")
+        g.add_argument("--days", type=float, default=None)
+        g = sub.add_parser("admin-revoke", help="Revoke a helper permission")
+        g.add_argument("item_id")
 
     def cli_handler(args):
         from .core import cli
 
+        extra = [getattr(args, "item_id", None)]
+        if getattr(args, "days", None) is not None:
+            extra.append(str(args.days))
         return cli.dispatch(getattr(args, "subcommand", None) or "status",
-                            data_dir, conn)
+                            data_dir, conn, args=[x for x in extra if x])
 
     try:
         ctx.register_cli_command("fs-butler", "Filesystem steward", cli_setup, cli_handler)
     except Exception:
         pass  # older Hermes without plugin CLI commands: tools still work
 
-    # --- LLM bridge wiring (used by later phases) -----------------------------
+    # --- LLM bridge wiring -----------------------------------------------------
     llm = getattr(ctx, "llm", None)
     if llm is not None:
-        handlers["_llm_complete"] = lambda **kw: llm.complete(**kw)
+        def _complete(prompt=None, **kw):
+            return llm.complete(prompt=prompt, **kw)
+        handlers["_llm_complete"] = _complete

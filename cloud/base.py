@@ -1,52 +1,68 @@
-"""Cloud adapters (§16) — optional module, local-first.
+"""Cloud adapter base — stdlib HTTP with retries, injectable transport.
 
-Two planes: LOCAL (sync folders: inventory, copy-out, dehydrate, selective
-sync guidance — never local move/delete) and CLOUD (API plans, ASK-only,
-cloud trash). Phase 0: interfaces + stubs; OAuth flows in integration phase.
-Tokens go to OS protected storage (Windows Credential Manager/DPAPI), never
-to config files.
+Two-plane safety (§16): local sync folders are CLOUD_SYNCED (no local
+mutations); cloud mutations go through API plans, ASK-only, cloud trash.
 """
 
 from __future__ import annotations
+
+import json
+import time
+import urllib.error
+import urllib.request
+
+
+class CloudError(Exception):
+    def __init__(self, status, message):
+        super().__init__(f"HTTP {status}: {message}")
+        self.status = status
+
+
+def default_transport(method: str, url: str, headers=None, body=None):
+    req = urllib.request.Request(url, data=body, method=method,
+                                 headers=headers or {})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return resp.status, resp.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
 
 
 class CloudAdapter:
     service = "base"
     hash_algo = "sha256"
 
-    def connect(self):
-        raise NotImplementedError("STUB: OAuth flow (device code / installed-app)")
+    def __init__(self, tokens: dict | None = None, transport=None, sleep=time.sleep):
+        self.tokens = tokens or {}
+        self.transport = transport or default_transport
+        self.sleep = sleep
 
-    def inventory(self, delta_token=None):
-        raise NotImplementedError("STUB: paginated/delta inventory -> cloud_items")
+    def _request(self, method, url, headers=None, body=None, retries=3):
+        hdrs = dict(headers or {})
+        data = json.dumps(body).encode() if isinstance(body, (dict, list)) else body
+        if data is not None and "Content-Type" not in hdrs:
+            hdrs["Content-Type"] = "application/json"
+        for attempt in range(retries + 1):
+            status, raw = self.transport(method, url, hdrs, data)
+            if status in (429, 503) and attempt < retries:
+                self.sleep(2 ** attempt)
+                continue
+            if status >= 400:
+                raise CloudError(status, raw[:500].decode("utf-8", errors="replace"))
+            return json.loads(raw) if raw else {}
+        raise CloudError(429, "rate limited after retries")
 
-    def trash_remote(self, remote_id):
-        raise NotImplementedError("STUB: delete -> CLOUD trash (never permanent)")
+    # --- interface -----------------------------------------------------------
+    def inventory(self) -> list[dict]:
+        """Normalized items: {remote_id, path, size, mtime, hash, is_dir}."""
+        raise NotImplementedError
 
-    def restore_remote(self, remote_id):
-        raise NotImplementedError("STUB: restore from cloud trash")
+    def trash_remote(self, item: dict):
+        raise NotImplementedError
 
-    def download(self, remote_id, dst):
-        raise NotImplementedError("STUB: copy-out to local archive + hash verify")
+    def restore_remote(self, item: dict):
+        raise NotImplementedError
 
-    def dehydrate_local(self, path):
-        raise NotImplementedError("STUB: online-only (OneDrive: attrib +U -P)")
-
-
-class OneDriveAdapter(CloudAdapter):
-    service = "onedrive"
-    hash_algo = "quickXorHash"   # Graph uses QuickXorHash — local side must match
-
-
-class GoogleDriveAdapter(CloudAdapter):
-    service = "gdrive"
-    hash_algo = "md5"
-
-
-class YandexDiskAdapter(CloudAdapter):
-    service = "yadisk"
-    hash_algo = "md5"            # API also exposes sha256 for some ops
-
-
-ADAPTERS = {"onedrive": OneDriveAdapter, "gdrive": GoogleDriveAdapter,
-            "yadisk": YandexDiskAdapter}
+    def download(self, item: dict, dst: str) -> str:
+        """Download + return verified hash (adapter algo)."""
+        raise NotImplementedError

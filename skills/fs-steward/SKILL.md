@@ -20,7 +20,12 @@ Default-deny: неопознанное = ASK.
 - «Где мой файл X?»: `fs_map_query mode=search` — отвечай из карты, не сканируй
 - Политика: `fs_policy` (get/preset/set); инварианты нерушимы: no hard-delete,
   PROTECTED никогда, retention ≥ 7 дней
-- Планы: `fs_plan_show`; согласование — по протоколу fs-approval-dialog
+- Планы: `fs_plan_show`; недельный/запросный план — `fs_plan_propose`
+  (сообщение согласования отдай пользователю дословно); правки — `fs_plan_patch`
+  (структурное намерение); согласование — по протоколу fs-approval-dialog
+  (`fs_approve`/`fs_veto`); откат — `fs_undo`
+- Очередь неизвестных файлов: `fs_classify_pending` (один вызов за запуск)
+- Мастер настройки: `fs_onboard` (один шаг за вызов); облака: `fs_cloud`
 - Настройки ОС: только каталог os-tuner (os-tuner-dialog), никаких свободных
   правок реестра; админ-операции — уровень 0 (.ps1 пользователю)
 

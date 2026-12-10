@@ -22,4 +22,5 @@ LLM выбирает из каталога allowlist, код применяет.
 - OneDrive Known Folder Move конфликтует с redirect известных папок — проверь
   до предложения.
 - Storage Sense не должен чистить ASK-папки раньше нашего retention.
-- Откат любой настройки — по снимку (os_settings_rollback).
+- Откат любой настройки — по снимку: `os_tuner` action=rollback.
+- Разрешения helper'а: `os_tuner` action=grant/revoke (точечно, с TTL).

@@ -1,5 +1,5 @@
 name: fs-butler
-version: 0.1.0
+version: 1.0.0
 description: "Дворецкий файловой системы — семантическая карта, планы с согласованием в Telegram, безопасное исполнение. Token-frugal by design."
 author: "fs-butler contributors"
 license: "MIT"

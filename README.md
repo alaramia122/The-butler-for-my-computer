@@ -7,21 +7,39 @@
 
 Архитектура: [`docs/architecture.md`](docs/architecture.md) (v3.0, product edition).
 
-## Возможности (по фазам)
+## Возможности (v1.0.0 — реализовано полностью)
 
-- **Фаза 0 (этот репозиторий, работает):** SQLite-карта, зоны безопасности
-  (PROTECTED/APP_MANAGED/CLOUD_SYNCED/ASK/AUTO, default-deny), инкрементальный
-  скан без LLM, каскад классификации (правила → эвристики → LLM-пакеты),
-  транзакционный исполнитель (WAL-журнал, same-volume rename, cross-volume
-  copy→SHA-256-verify→удаление источника, space ledger, undo), корзина с
-  retention и restore, конфигурируемая Standing Policy (3 пресета, инварианты),
-  шаблонные отчёты (0 токенов), no-agent cron-точки входа, навыки, мастер
-  настройки (каркас), каталог настроек ОС (данные).
-- **Фаза 1–3 (интеграция на целевой машине):** Windows-инвентаризация
-  SSD/HDD, полный мастер в Telegram, LLM-волны через `ctx.llm`, недельные
-  планы, redirect известных папок, os-tuner apply/rollback.
-- **Фаза 4–5:** облачные адаптеры (OneDrive/Google Drive/Я.Диск), admin-helper
-  (лестница доверия 0→1→2), температурные перемещения SSD→HDD.
+- **Семантическая карта** (SQLite WAL, миллионы узлов): инкрементальный скан
+  без LLM, каскад классификации (правила → эвристики → LLM-пакеты по 40 →
+  промоушен в правила), «где мой файл X?» мгновенно из карты.
+- **Зоны безопасности**: PROTECTED / APP_MANAGED / CLOUD_SYNCED / ASK / AUTO,
+  default-deny; Windows deny-паттерны; хук-вето встроенных инструментов.
+- **Планы с согласованием**: Архитектор (сильная модель, one-shot JSON) →
+  селекторы раскрывает код → валидация → hash-привязанное утверждение
+  (approve / partial groups / why / veto / свободные правки → новый hash),
+  TTL 72 ч, drift-check (mtime + size).
+- **AUTO по Standing Policy**: дубликаты (полный SHA-256, живой оригинал),
+  пустые папки, мусор (закрытый список), старые загрузки (move-only),
+  user_temp; дневные лимиты, задержка-veto, kill-switch, привязка к версии
+  политики. 3 пресета + точная настройка.
+- **Безопасное исполнение**: WAL-журнал, same-volume rename, cross-volume
+  copy → SHA-256-verify → удаление источника, space ledger (пауза при
+  дефиците), resume после сна/краша, undo, корзина с retention (C: → data-том).
+- **Windows-слой**: длинные пути, placeholder'ы облаков не читаются,
+  reparse/junction не следуются, занятые файлы пропускаются, ADS сохраняются,
+  инвентаризация SSD/HDD, обучение активных часов (ночью ничего и не будим ПК).
+- **Настройки ОС (os-tuner)**: allowlist-каталог, redirect известных папок
+  (детект OneDrive KFM), браузеры, Storage Sense; снимки до/после + rollback;
+  admin-операции — .ps1 с rollback для пользователя (уровень 0) или
+  admin-helper с точечными разрешениями (уровни 1–2).
+- **Облака**: OneDrive / Google Drive / Яндекс.Диск — API-инвентаризация,
+  ASK-планы с «approve cloud», облачная корзина; локальные синх-папки защищены
+  от мутаций с первого дня. Токены — в DPAPI, не в конфигах.
+- **Мастер настройки** (9 шагов, ~0 токенов): язык → модели → Telegram →
+  роли дисков → области → политика → часы → admin → облака.
+- **Отчёты и диагностика**: шаблонные отчёты (0 токенов), учёт расхода токенов,
+  emergency-планы при дефиците места, бэкап «мозга» (7 поколений),
+  `hermes fs-butler doctor` — самодиагностика машины.
 
 ## Установка (Hermes)
 
@@ -59,11 +77,14 @@ Shipped cron-задачи приходят в состоянии paused — ма
 
 | Команда | Что делает |
 |---|---|
-| `/butler` | статус: карта, диски, корзина, политика |
+| `/butler` | статус: карта, диски, корзина, политика, токены |
 | `/policy` | текущая Standing Policy |
 | `/auto off` / `/auto on` | kill-switch AUTO-зоны |
-| `hermes fs-butler scan\|status\|report\|setup\|install-cron` | CLI |
-| `python run.py scan\|watch\|execute\|report\|backup\|retention` | no-agent cron-скрипты (0 токенов) |
+| `/setup` | мастер настройки (в чате) |
+| `/doctor` | самодиагностика этой машины |
+| `hermes fs-butler scan\|status\|report\|setup\|doctor\|install-cron` | CLI |
+| `hermes fs-butler admin-install\|admin-grant\|admin-revoke` | admin-helper |
+| `python run.py scan\|watch\|auto\|execute\|report\|backup\|retention` | no-agent cron-скрипты (0 токенов) |
 
 ## Безопасность (кратко)
 
@@ -77,13 +98,16 @@ Shipped cron-задачи приходят в состоянии paused — ма
 ## Разработка
 
 ```bash
-python3 -m unittest discover -s tests -v   # 37 тестов, stdlib-only, любой OS
+python3 -m unittest discover -s tests -v   # 135 тестов, stdlib-only, любой OS
 ```
 
-Ядро кроссплатформенно и не требует зависимостей. Windows-специфика и
-интеграция с Hermes помечены `STUB(integration)` — чеклист в [`QWEN.md`](QWEN.md)
-(handoff для Qwen Coder и любого coding-агента; CLAUDE.md/AGENTS.md указывают туда же).
-Конфигурация: [`CONFIG.md`](CONFIG.md).
+Ядро кроссплатформенно и не требует зависимостей. CI гоняет тесты на
+ubuntu-latest и windows-latest (Python 3.11/3.12). Windows-runtime пути
+(winreg, ctypes/DPAPI/named pipe, ADS, PowerShell) покрыты mock-тестами и
+CI, но живой прогон — на целевом ПК: начните с `hermes fs-butler doctor`.
+Контекст разработки и чеклист живой интеграции: [`QWEN.md`](QWEN.md)
+(CLAUDE.md/AGENTS.md указывают туда же). Конфигурация: [`CONFIG.md`](CONFIG.md).
+История версий: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Лицензия
 

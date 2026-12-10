@@ -1,1 +1,52 @@
-{"preset": "conservative", "kill_switch": false, "max_ops_per_day": 200, "max_bytes_per_day": 2147483648, "retention_days": 30, "delay_hours": 48, "active_window": [8, 23], "guard_all_agents": false, "classes": {"duplicates": {"enabled": true, "action": "trash", "scope": [], "min_age_days": 0, "max_size_gb": 50}, "empty_dirs": {"enabled": true, "action": "rmdir", "scope": []}, "junk_files": {"enabled": false, "action": "trash", "age_days": 30, "patterns": ["thumbs.db", ".ds_store"]}, "old_downloads": {"enabled": false, "action": "move", "age_days": 90, "conf_threshold": 0.95, "dst_template": "Archive/{year}/{category}"}, "user_temp": {"enabled": false, "action": "trash", "age_days": 7}}, "llm_budget": {"classify_per_day": 1500, "initial_per_day": 10000}}
+{
+ "preset": "conservative",
+ "kill_switch": false,
+ "max_ops_per_day": 200,
+ "max_bytes_per_day": 2147483648,
+ "retention_days": 30,
+ "delay_hours": 48,
+ "active_window": [
+  8,
+  23
+ ],
+ "guard_all_agents": false,
+ "classes": {
+  "duplicates": {
+   "enabled": true,
+   "action": "trash",
+   "scope": [],
+   "min_age_days": 0,
+   "max_size_gb": 50
+  },
+  "empty_dirs": {
+   "enabled": true,
+   "action": "rmdir",
+   "scope": []
+  },
+  "junk_files": {
+   "enabled": false,
+   "action": "trash",
+   "age_days": 30,
+   "patterns": [
+    "thumbs.db",
+    ".ds_store"
+   ]
+  },
+  "old_downloads": {
+   "enabled": false,
+   "action": "move",
+   "age_days": 90,
+   "conf_threshold": 0.9,
+   "dst_template": "Archive/{year}/{category}"
+  },
+  "user_temp": {
+   "enabled": false,
+   "action": "trash",
+   "age_days": 7
+  }
+ },
+ "llm_budget": {
+  "classify_per_day": 1500,
+  "initial_per_day": 10000
+ }
+}

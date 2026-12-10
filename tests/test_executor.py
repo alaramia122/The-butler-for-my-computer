@@ -127,3 +127,35 @@ class ExecutorBase(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestOverwriteGuards(ExecutorBase):
+    def test_move_refuses_occupied_destination(self):
+        src = os.path.join(self.volA, "src.txt")
+        dst = os.path.join(self.volB, "dst.txt")
+        for p, c in ((src, b"new"), (dst, b"precious")):
+            with open(p, "wb") as f:
+                f.write(c)
+        ops = [{"op_id": "m1", "kind": "move", "src": src, "dst": dst, "size": 3}]
+        rep = self.ex.execute("pX", ops)
+        self.assertEqual(rep["failed"], 1)
+        self.assertTrue(os.path.exists(src))
+        with open(dst, "rb") as f:
+            self.assertEqual(f.read(), b"precious")
+
+    def test_trash_same_basename_twice_keeps_both(self):
+        d = os.path.join(self.volA, "sub")
+        os.makedirs(d, exist_ok=True)
+        a = os.path.join(self.volA, "same.txt")
+        b = os.path.join(d, "same.txt")
+        for p in (a, b):
+            with open(p, "wb") as f:
+                f.write(b"x")
+        ops = [{"op_id": "t1", "kind": "trash", "src": a, "size": 1},
+               {"op_id": "t2", "kind": "trash", "src": b, "size": 1}]
+        rep = self.ex.execute("pT", ops)
+        self.assertEqual(rep["done"], 2)
+        rows = self.conn.execute("SELECT dst FROM auto_log").fetchall()
+        self.assertEqual(len({r["dst"] for r in rows}), 2)
+        for r in rows:
+            self.assertTrue(os.path.exists(r["dst"]))
