@@ -160,3 +160,5 @@ def register(ctx):
         def _complete(prompt=None, **kw):
             return llm.complete(prompt=prompt, **kw)
         handlers["_llm_complete"] = _complete
+
+    return conn  # host/tests may close it explicitly (Windows file locks)

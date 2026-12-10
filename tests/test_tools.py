@@ -48,6 +48,9 @@ class ToolsBase(unittest.TestCase):
         self.h = tools.make_handlers(self.ctx, self.dd, self.conn)
 
     def tearDown(self):
+        conn = getattr(self, "_reg_conn", None)
+        if conn is not None:
+            conn.close()
         self.tmp.cleanup()
 
     def call(self, name, **params):
@@ -113,7 +116,7 @@ class ToolsBase(unittest.TestCase):
         self.assertFalse(res["success"])
 
     def test_register_full_surface(self):
-        fs_butler.register(self.ctx)
+        self._reg_conn = fs_butler.register(self.ctx)
         self.assertEqual(len(self.ctx.tools), 13)
         for name in ("fs_approve", "fs_plan_propose", "os_tuner", "fs_cloud",
                      "fs_onboard", "fs_undo"):

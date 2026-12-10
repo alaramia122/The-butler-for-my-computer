@@ -141,7 +141,17 @@ def run(sub: str, data_dir, conn) -> int:
         for f in ("map.db", "policy.json", "config.json", "onboarding.json",
                   "active_hours.json", "admin_permissions.json"):
             src = Path(data_dir) / f
-            if src.exists():
+            if not src.exists():
+                continue
+            if f == "map.db":
+                # consistent snapshot of the live WAL database (Windows-safe)
+                import sqlite3
+                bconn = sqlite3.connect(str(dest / f))
+                try:
+                    conn.backup(bconn)
+                finally:
+                    bconn.close()
+            else:
                 shutil.copy2(src, dest / f)
         gens = sorted([p for p in target.iterdir() if p.is_dir()])
         for old in gens[:-7]:
