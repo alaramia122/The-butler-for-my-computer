@@ -32,6 +32,13 @@ class E2EBase(unittest.TestCase):
         sleepwatch.save_active_hours(self.dd, {"from": 0, "to": 24,
                                                "source": "user", "wake_timers": False})
         self.pol = policy_config.apply_preset(self.dd, "balanced")
+        # Machine input state must not leak into tests: on Windows CI
+        # GetLastInputInfo can report recent input, making is_idle() False
+        # (correct product behavior — heavy I/O waits for idle).
+        from unittest import mock
+        patcher = mock.patch("fs_butler.core.sleepwatch.is_idle", return_value=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def tearDown(self):
         self.tmp.cleanup()
