@@ -102,8 +102,8 @@ python3 -m unittest discover -s tests -v   # 135 тестов, stdlib-only, лю
 ```
 
 Ядро кроссплатформенно и не требует зависимостей. CI гоняет тесты на
-ubuntu-latest и windows-latest (Python 3.11/3.12); конфиг — `ci/tests.yml`,
-включается за 2 клика через GitHub UI (инструкция: `ci/README.md`). Windows-runtime пути
+ubuntu-latest и windows-latest (Python 3.11/3.12), конфиг —
+`.github/workflows/tests.yml`. Windows-runtime пути
 (winreg, ctypes/DPAPI/named pipe, ADS, PowerShell) покрыты mock-тестами и
 CI, но живой прогон — на целевом ПК: начните с `hermes fs-butler doctor`.
 Контекст разработки и чеклист живой интеграции: [`QWEN.md`](QWEN.md)

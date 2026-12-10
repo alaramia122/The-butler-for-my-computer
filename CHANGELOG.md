@@ -35,8 +35,7 @@
   бэкап «мозга» (7 поколений), retention.
 - **doctor** (`core/doctor.py`): самодиагностика целевой машины.
 - 13 инструментов агента, 5 slash-команд, CLI admin-install/grant/revoke.
-- CI: ubuntu-latest + windows-latest, Python 3.11/3.12 (конфиг `ci/tests.yml`;
-  включение через GitHub UI — `ci/README.md`, PAT без права Workflows не пушит workflow-файлы).
+- CI: ubuntu-latest + windows-latest, Python 3.11/3.12 (`.github/workflows/tests.yml`).
 - 96 новых тестов (всего 135).
 
 ### Изменено
