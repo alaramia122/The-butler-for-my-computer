@@ -19,7 +19,7 @@ GigaChat Pro/Lite/Max/Ultra подключены в Hermes, OneDrive/Google Driv
    (креды и память не переносятся — это правильно).
 
 ## Текущее состояние: v1.0.0 — реализовано полностью
-135 тестов (stdlib-only unittest), CI: ubuntu + windows-latest, Python 3.11/3.12.
+138 тестов (stdlib-only unittest), CI: ubuntu + windows-latest, Python 3.11/3.12.
 
 - `core/mapdb.py` — SQLite-карта (WAL), digest/search, планы, cloud_items,
   llm_usage (прозрачный учёт токенов), аддитивные миграции

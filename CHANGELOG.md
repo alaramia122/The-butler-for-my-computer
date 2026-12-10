@@ -36,7 +36,7 @@
 - **doctor** (`core/doctor.py`): самодиагностика целевой машины.
 - 13 инструментов агента, 5 slash-команд, CLI admin-install/grant/revoke.
 - CI: ubuntu-latest + windows-latest, Python 3.11/3.12 (`.github/workflows/tests.yml`).
-- 96 новых тестов (всего 135).
+- 99 новых тестов (всего 138).
 
 ### Изменено
 - Standing Policy: `old_downloads.conf_threshold` 0.95 → 0.9 (правиловые
@@ -45,10 +45,24 @@
   снятые/отклонённые планы.
 - drift-check сравнивает и размер (устойчив к грубой гранулярности mtime).
 
+### Исправлено по итогам живого CI windows-latest
+- Пользовательский %TEMP% (AppData\Local\Temp) — зона ASK, а не APP_MANAGED:
+  класс user_temp теперь работоспособен на Windows; C:\Windows\Temp остаётся
+  PROTECTED, остальные внутренности AppData — APP_MANAGED (+3 регрессионных теста).
+- `run.py`: принудительный UTF-8 для stdout/stderr — кириллица и emoji больше
+  не роняют no-agent cron на Windows (cp1252 в пайпах).
+- Бэкап map.db — через sqlite online-backup API (консистентный снимок живой
+  WAL-базы, безопасно на Windows).
+- `register()` возвращает conn для явного закрытия (файловые блокировки Windows).
+- Тесты изолированы от состояния ввода машины (is_idle) и закрывают соединения
+  перед очисткой temp-каталогов.
+- CI: диагностика падений аннотациями (учтены `-eo pipefail` и лимит 10/шаг).
+
 ### Известные ограничения (честно)
-- Windows-runtime пути (winreg, ctypes pipe/DPAPI, ADS, PowerShell) проверены
-  mock-тестами и CI windows-latest, но требуют живого прогона на целевом ПК:
-  первый шаг — `hermes fs-butler doctor`.
+- Windows-runtime пути (winreg, ctypes/DPAPI, PowerShell) проверены CI
+  windows-latest (вся матрица зелёная, включая CLI-дым); именованный канал
+  helper'а и ADS требуют живого прогона на целевом ПК: первый шаг —
+  `hermes fs-butler doctor`.
 - Точные kwargs ctx API / флаги hermes cron сверяются на установленной версии
   Hermes (чеклист в QWEN.md).
 

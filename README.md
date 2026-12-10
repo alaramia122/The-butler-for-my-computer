@@ -98,7 +98,7 @@ Shipped cron-задачи приходят в состоянии paused — ма
 ## Разработка
 
 ```bash
-python3 -m unittest discover -s tests -v   # 135 тестов, stdlib-only, любой OS
+python3 -m unittest discover -s tests -v   # 138 тестов, stdlib-only, любой OS
 ```
 
 Ядро кроссплатформенно и не требует зависимостей. CI гоняет тесты на
