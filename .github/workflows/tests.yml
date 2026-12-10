@@ -36,5 +36,15 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          python run.py status 2>&1 | tee smoke.log
-          python run.py doctor 2>&1 | tee -a smoke.log
+          rc1=0; rc2=0
+          python run.py status 2>&1 | tee smoke.log || rc1=$?
+          python run.py doctor 2>&1 | tee -a smoke.log || rc2=$?
+          if [ "$rc1" -ne 0 ] || [ "$rc2" -ne 0 ]; then
+            {
+              echo '### CLI smoke failure tail'
+              echo '```'
+              tail -40 smoke.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi

@@ -26,6 +26,13 @@ def _load_package():
 
 
 def main():
+    # Windows pipes default to the ANSI code page — Russian/emoji output would
+    # crash no-agent cron jobs. Force UTF-8 on our streams (product fix).
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     _load_package()
     from fs_butler.core import mapdb, policy_config
 
